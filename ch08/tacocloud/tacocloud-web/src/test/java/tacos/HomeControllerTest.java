@@ -8,20 +8,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import tacos.data.TacoRepository;
 import tacos.data.IngredientRepository;
 import tacos.data.OrderRepository;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Disabled("Address security implications in tests later.")
 public class HomeControllerTest {
@@ -29,13 +25,13 @@ public class HomeControllerTest {
   @Autowired
   private MockMvc mockMvc;
   
-  @MockBean
+  @MockitoBean
   private IngredientRepository ingredientRepository;
 
-  @MockBean
+  @MockitoBean
   private TacoRepository designRepository;
 
-  @MockBean
+  @MockitoBean
   private OrderRepository orderRepository;
 
   @Test
