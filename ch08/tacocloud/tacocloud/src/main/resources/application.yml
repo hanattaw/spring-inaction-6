@@ -1,22 +1,12 @@
-security:
-  user:
-    name: buzz
-    password: infinity
-
-taco:
-  orders:
-    pageSize: 10
-
-
-  discount:
-    codes:
-      abcdef: 10
-
-logging:
-  level:
-    org.springframework.security: debug
-
 spring:
+  security:
+    user:
+      name: buzz
+      password: infinity
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:9000/oauth2/jwks
   data:
     rest:
       base-path: /data-api
@@ -24,16 +14,22 @@ spring:
     generate-unique-name: false
     name: tacocloud
 
-# tag::jwkSetUri[]
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:9000/oauth2/jwks
-# end::jwkSetUri[]
+taco:
+  orders:
+    pageSize: 10
+  discount:
+    codes:
+      abcdef: 10
+
+#logging:
+#  level:
+#    org.springframework.data.rest: debug
+
 ---
 spring:
-  profiles: prod
+  config:
+    activate:
+      on-profile: prod
 
   datasource:
     url: jdbc:mysql://localhost/tacocloud
