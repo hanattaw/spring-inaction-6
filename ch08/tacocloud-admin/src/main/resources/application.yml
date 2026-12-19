@@ -20,6 +20,6 @@ spring:
 # tag::provider_config[]
         provider:
           tacocloud:
-            issuer-uri: http://authserver:9000
+            issuer-uri: http://localhost:9000
 # end::provider_config[]
 

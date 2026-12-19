@@ -1,59 +1,35 @@
 package tacos;
 
-import java.io.IOException;
-import java.util.Arrays;
-import org.springframework.http.HttpRequest;
-import org.springframework.http.client.ClientHttpRequestExecution;
-import org.springframework.http.client.ClientHttpRequestInterceptor;
-import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.web.client.RestTemplate;
+import java.util.List;
+import org.springframework.web.client.RestClient;
 
 public class RestIngredientService implements IngredientService {
 
-  private RestTemplate restTemplate;
+  private static final String BASE_URL = "http://localhost:8080/api/ingredients";
 
-  /*
-  public RestIngredientService() {
-   */
+  private final RestClient restClient;
 
   public RestIngredientService(String accessToken) {
-    this.restTemplate = new RestTemplate();
-    if (accessToken != null) {
-      this.restTemplate
-          .getInterceptors()
-          .add(getBearerTokenInterceptor(accessToken));
+    RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
+    if (accessToken != null && !accessToken.isBlank()) {
+      builder.defaultHeader("Authorization", "Bearer " + accessToken);
     }
+    this.restClient = builder.build();
   }
 
   @Override
   public Iterable<Ingredient> findAll() {
-    return Arrays.asList(restTemplate.getForObject(
-            "http://localhost:8080/api/ingredients",
-            Ingredient[].class));
+    Ingredient[] ingredients = restClient.get()
+        .retrieve()
+        .body(Ingredient[].class);
+    return ingredients == null ? List.of() : List.of(ingredients);
   }
 
   @Override
   public Ingredient addIngredient(Ingredient ingredient) {
-    return restTemplate.postForObject(
-        "http://localhost:8080/api/ingredients",
-        ingredient,
-        Ingredient.class);
+    return restClient.post()
+        .body(ingredient)
+        .retrieve()
+        .body(Ingredient.class);
   }
-
-  private ClientHttpRequestInterceptor
-            getBearerTokenInterceptor(String accessToken) {
-    ClientHttpRequestInterceptor interceptor =
-          new ClientHttpRequestInterceptor() {
-      @Override
-      public ClientHttpResponse intercept(
-            HttpRequest request, byte[] bytes,
-            ClientHttpRequestExecution execution) throws IOException {
-        request.getHeaders().add("Authorization", "Bearer " + accessToken);
-        return execution.execute(request, bytes);
-      }
-    };
-
-    return interceptor;
-  }
-
 }
