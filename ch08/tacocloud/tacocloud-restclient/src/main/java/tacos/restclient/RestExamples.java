@@ -1,5 +1,6 @@
 package tacos.restclient;
 
+import java.net.URI;
 import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
@@ -7,10 +8,13 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.hateoas.MediaTypes;
+import org.springframework.hateoas.client.Traverson;
+import org.springframework.web.client.RestClient;
 
 import lombok.extern.slf4j.Slf4j;
 import tacos.Ingredient;
+import tacos.Taco;
 
 @SpringBootConfiguration
 @ComponentScan
@@ -22,15 +26,15 @@ public class RestExamples {
   }
 
   @Bean
-  public RestTemplate restTemplate() {
-    return new RestTemplate();
+  public RestClient restClient(RestClient.Builder builder) {
+    return builder.build();
   }
-  
+
   @Bean
   public CommandLineRunner fetchIngredients(TacoCloudClient tacoCloudClient) {
     return args -> {
       log.info("----------------------- GET -------------------------");
-      log.info("GETTING INGREDIENT BY IDE");
+      log.info("GETTING INGREDIENT BY ID");
       log.info("Ingredient:  " + tacoCloudClient.getIngredientById("CHED"));
       log.info("GETTING ALL INGREDIENTS");
       List<Ingredient> ingredients = tacoCloudClient.getAllIngredients();
@@ -96,6 +100,52 @@ public class RestExamples {
       tacoCloudClient.deleteIngredient(before);
       after = tacoCloudClient.getIngredientById("SHMP");
       log.info("AFTER:  " + after);
+    };
+  }
+
+  //
+  // Traverson examples
+  //
+
+  @Bean
+  public Traverson traverson() {
+    return new Traverson(
+        URI.create("http://localhost:8080/api"), MediaTypes.HAL_JSON);
+  }
+
+  @Bean
+  public CommandLineRunner traversonGetIngredients(TacoCloudClient tacoCloudClient) {
+    return args -> {
+      Iterable<Ingredient> ingredients = tacoCloudClient.getAllIngredientsWithTraverson();
+      log.info("----------------------- GET INGREDIENTS WITH TRAVERSON -------------------------");
+      for (Ingredient ingredient : ingredients) {
+        log.info("   -  " + ingredient);
+      }
+    };
+  }
+
+  @Bean
+  public CommandLineRunner traversonSaveIngredient(TacoCloudClient tacoCloudClient) {
+    return args -> {
+      Ingredient pico = tacoCloudClient.addIngredient(
+          new Ingredient("PICO", "Pico de Gallo", Ingredient.Type.SAUCE));
+      List<Ingredient> allIngredients = tacoCloudClient.getAllIngredients();
+      log.info("----------------------- ALL INGREDIENTS AFTER SAVING PICO -------------------------");
+      for (Ingredient ingredient : allIngredients) {
+        log.info("   -  " + ingredient);
+      }
+      tacoCloudClient.deleteIngredient(pico);
+    };
+  }
+
+  @Bean
+  public CommandLineRunner traversonRecentTacos(TacoCloudClient tacoCloudClient) {
+    return args -> {
+      Iterable<Taco> recentTacos = tacoCloudClient.getRecentTacosWithTraverson();
+      log.info("----------------------- GET RECENT TACOS WITH TRAVERSON -------------------------");
+      for (Taco taco : recentTacos) {
+        log.info("   -  " + taco);
+      }
     };
   }
 
