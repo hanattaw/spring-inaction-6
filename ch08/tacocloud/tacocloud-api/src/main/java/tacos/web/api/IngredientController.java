@@ -1,6 +1,5 @@
 package tacos.web.api;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,7 +21,6 @@ public class IngredientController {
 
   private IngredientRepository repo;
 
-  @Autowired
   public IngredientController(IngredientRepository repo) {
     this.repo = repo;
   }
